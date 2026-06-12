@@ -80,6 +80,26 @@ export const subscriptionBlockedRows = beforeYouContinueRows.slice(1);
 /** Wallet soft-block — mail + privacy rows only. */
 export const walletBlockedRows = beforeYouContinueRows.slice(2);
 
+/**
+ * Active sub + wallet variant — subscriptions row without the 90-day blocking note,
+ * since deletion is not blocked in this state.
+ */
+export const beforeYouContinueRowsActive: ChecklistRow[] = [
+  {
+    emoji: '💳',
+    body: (
+      <p className="text-[14px] leading-5 text-[#1d2228]">
+        View and manage any active paid services in{' '}
+        <a href="#" className="text-[#6001d2] underline font-medium">
+          Subscriptions
+        </a>
+        . Your subscription will be cancelled when your account is deleted.
+      </p>
+    ),
+  },
+  ...beforeYouContinueRows.slice(1),
+];
+
 const WHAT_HAPPENS_NEXT = [
   {
     title: 'Your account is immediately deactivated.',
@@ -178,7 +198,6 @@ export function ChecklistSection({
         <ChecklistRowItem
           key={`${row.emoji}-${index + dividerAfterIndex}`}
           row={row}
-          indentStart
         />
       ))}
     </ul>
@@ -224,6 +243,67 @@ export function WhatHappensNextSection() {
             </div>
           </div>
         ))}
+      </div>
+    </section>
+  );
+}
+
+const TIMELINE_STEPS = [
+  {
+    timeLabel: 'TODAY',
+    title: 'Account deactivated',
+    description:
+      'You stop receiving emails. People who email you may get a bounce-back message.',
+  },
+  {
+    timeLabel: '30 DAYS',
+    title: 'Scheduled for deletion',
+    description: "We wait 30 days in case this request wasn't made by you.",
+  },
+  {
+    timeLabel: 'AFTER 30 DAYS',
+    title: 'Permanently deleted',
+    description: (
+      <>
+        We delete or anonymize your data. See our{' '}
+        <a href="#" className={linkClass}>
+          Privacy Policy
+        </a>
+        .
+      </>
+    ),
+  },
+];
+
+export function WhatHappensNextTimeline() {
+  return (
+    <section>
+      <div className="border border-[#e0e4e9] rounded-2xl bg-white px-8 pt-8 pb-10">
+        <h2 className="text-[24px] font-bold leading-7 text-[#1d2228] mb-8">
+          What happens next
+        </h2>
+
+        <div className="relative flex">
+          {/* Connecting line between first and last dot */}
+          <div
+            className="absolute h-px bg-[#d4d8dc]"
+            style={{ top: 'calc(1.5rem + 6px)', left: '16.67%', right: '16.67%' }}
+            aria-hidden="true"
+          />
+
+          {TIMELINE_STEPS.map((step) => (
+            <div key={step.timeLabel} className="flex-1 flex flex-col items-center gap-3 px-4">
+              <span className="text-[11px] font-semibold tracking-widest uppercase text-[#5b636a]">
+                {step.timeLabel}
+              </span>
+              <div className="relative z-10 w-3 h-3 rounded-full bg-[#1d2228] shrink-0" />
+              <p className="text-[18px] font-bold leading-6 text-[#1d2228] text-center">
+                {step.title}
+              </p>
+              <p className="text-[13px] leading-5 text-[#5b636a] text-center">{step.description}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -299,12 +379,14 @@ export function DeleteAccountConfirmModal({
   onDeleteConfirmInputChange,
   onCancel,
   onConfirm,
+  warningContent,
 }: {
   open: boolean;
   deleteConfirmInput: string;
   onDeleteConfirmInputChange: (value: string) => void;
   onCancel: () => void;
   onConfirm: () => void;
+  warningContent?: ReactNode;
 }) {
   if (!open) return null;
 
@@ -346,10 +428,12 @@ export function DeleteAccountConfirmModal({
             Confirm your Request
           </h2>
           <div className="flex flex-col gap-3">
-            <p className="text-[18px] leading-7 text-[#1d2228]">
-              Before you go, make sure your subscriptions are canceled and the (grace period) has
-              expired.
-            </p>
+            {warningContent ?? (
+              <p className="text-[18px] leading-7 text-[#1d2228]">
+                Before you go, make sure your subscriptions are canceled and the (grace period) has
+                expired.
+              </p>
+            )}
             <p className="text-[18px] leading-7 text-[#1d2228]">
               Once you&apos;re ready — you&apos;re about to delete the account with the username{' '}
               <span className="font-bold">{MODAL_ACCOUNT_USERNAME}</span>. To complete your
